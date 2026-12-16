@@ -1,0 +1,12 @@
+{
+    "name": "Mind App",
+    "short_name": "Mind",
+    "icon": [
+        {
+            "src": "icons/sun-shower528.png",
+            "sizes": "528x528",
+            "type": "image/png"
+        }
+    ]
+
+}

@@ -9,6 +9,7 @@ const moodText = document.getElementById("mood-log");
 const moodButtons = document.querySelectorAll(".mood-btn");
 const entriesList = document.getElementById("entries");
 const weatherInfo = document.getElementById("weather-info");
+const share = document.getElementById("share"); 
 
 let selectedMood = "";
 
@@ -102,3 +103,54 @@ moodForm.addEventListener("submit", function(event) {
     moodButtons.forEach(button => button.classList.remove("selected"));
     renderEntries();
 });
+
+// Sharing functionality of the app
+
+
+function entryToText(entry) {
+    const note = entry.note ? ` - ${entry.note}` : "";
+    return `${entry.date}: ${entry.mood}${note} (${entry.weather})`;
+}
+
+async function shareEntry(entry) {
+    const text = entryToText(entry);
+    share.textContent = "";
+
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: "My Mind App entry", text: text });
+        } catch (err) {
+            // AbortError just means the user closed the share menu
+            if (err.name !== "AbortError") {
+                share.textContent = "Could not share this entry.";
+            }
+        }
+    } else if (navigator.clipboard) {
+        // Fallback: copy to the clipboard if sharing isn't supported
+        try {
+            await navigator.clipboard.writeText(text);
+            share.textContent = "Sharing isn't supported here, so the entry was copied.";
+        } catch {
+            share.textContent = "Could not copy this entry.";
+        }
+    } else {
+        share.textContent = "Sharing isn't supported in this browser.";
+    }
+}
+
+function renderEntries() {
+    entriesList.textContent = "";
+    loadEntries().reverse().forEach(entry => {
+        const li = document.createElement("li");
+        li.textContent = entryToText(entry) + " ";
+
+        const shareBtn = document.createElement("button");
+        shareBtn.type = "button";
+        shareBtn.className = "mood-btn";
+        shareBtn.textContent = "Share";
+        shareBtn.addEventListener("click", () => shareEntry(entry));
+
+        li.appendChild(shareBtn);
+        entriesList.appendChild(li);
+    });
+}
